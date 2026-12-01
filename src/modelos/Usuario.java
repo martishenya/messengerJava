@@ -7,7 +7,7 @@ public class Usuario {
     private int id;
     private String nombre;
     private String apellido;
-    private String username;
+    private final String username; //usamos final aqui porque username es nuestro key para map y por eso tendremos la opcion de cambiarla
     private String contrasena;
     private LocalDateTime fechaHoraRegistro;
 
@@ -30,9 +30,6 @@ public class Usuario {
         return nombre;
     }
 
-    public void setUsername(String username) {
-        this.username = username;
-    }
 
     public String getContrasena() {
         return contrasena;

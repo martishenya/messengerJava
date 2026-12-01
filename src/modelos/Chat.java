@@ -1,15 +1,16 @@
 package modelos;
 
 import java.util.ArrayList;
+import java.util.HashSet;
 
 public abstract class Chat {
     private int id;
-    private ArrayList<Usuario> participantes;
+    private HashSet<Usuario> participantes;
     private ArrayList<Mensaje> mensajes;
 
     public Chat(int id) {
         this.id = id;
-        participantes = new ArrayList<Usuario>();
+        participantes = new HashSet<>();
         mensajes = new ArrayList<Mensaje>();
     }
 

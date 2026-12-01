@@ -3,14 +3,16 @@ package servicio;
 import modelos.*;
 
 import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.Locale;
 
 public class GestorMensajeria {
 
-    private ArrayList<Usuario> usuarios;
+    private HashMap<String, Usuario> usuarios;
     private ArrayList<Chat> chats;
 
     public GestorMensajeria() {
-        usuarios = new ArrayList<>();
+        usuarios = new HashMap<>();
         chats = new ArrayList<>();
     }
 
@@ -22,7 +24,7 @@ public class GestorMensajeria {
         if(buscarUsuario(username) == null){
 
             Usuario usuario = new Usuario(id, nombre, apellido, username, contrasena);
-            usuarios.add(usuario);
+            usuarios.put(username.toLowerCase(Locale.ROOT), usuario); //local root usamos para no tener problemas con dif idiomas
 
             return 0;
 
@@ -40,15 +42,19 @@ public class GestorMensajeria {
 
     public Usuario buscarUsuario(String username){
 
-        for(Usuario u : usuarios){
+            return usuarios.get(username.toLowerCase(Locale.ROOT));
 
-            if(u.getUsername().equalsIgnoreCase(username)){
-                return u;
-            }
+//        for(Usuario u : usuarios){
+//
+//            if(u.getUsername().equalsIgnoreCase(username)){
+//                return u;
+//            }
+//
+//        }
+//
+//        return null;
 
-        }
 
-        return null;
 
     }
 
@@ -78,19 +84,26 @@ public class GestorMensajeria {
 
     public int eliminarUsuario(Usuario usuario){
 
-//        Usuario usuario = buscarUsuario(username);
 
-        if(usuario != null){
-
-            usuarios.remove(usuario);
-
-            return 0;
-        }else{
+//        Guard Clause
+        if (usuario == null){
 
             return -2;
-//            ERROR: no existe el usuario con el username introducido que hay que eliminar
-
         }
+
+        Usuario output = usuarios.remove(usuario.getUsername().toLowerCase(Locale.ROOT));
+
+
+        if( output == null){
+
+            return -2;
+            //            ERROR: no existe el usuario con el username introducido que hay que eliminar
+        }
+
+            return 0;
+
+
+
 
     }
 
@@ -127,9 +140,8 @@ public class GestorMensajeria {
 
 
     public ArrayList<Usuario> getUsuarios(){
-        return new ArrayList<>(usuarios);
+        return new ArrayList<>(usuarios.values());
 
-//        hacemos asi para no pasar la lista original fuera y no tener acceso a ella desde fuera
     }
 
 

@@ -38,9 +38,6 @@ public class MenuChat {
 
         mostrarListaUsuarios(listaUsuarios);
 
-
-
-
         do{
 
             opcUsuario = sc.nextInt();
@@ -49,7 +46,6 @@ public class MenuChat {
             if(opcUsuario < 1 || opcUsuario > listaUsuarios.size()){
 
                 System.out.println("El valor introducido no es valido, elige otra vez! ");
-
 
             }else {
 
