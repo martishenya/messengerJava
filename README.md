@@ -45,7 +45,7 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
 - [x] Crear grupo
 
-- [ ] Eliminar chat o grupo
+- [x] Eliminar chat o grupo
 
 - [ ] Añadir usuarios a un grupo
 
@@ -67,13 +67,9 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
 - [ ] Responder a mensajes
 
-- [x] Filtrar mensajes por texto
+- [ ] Buscar mensajes filtrados(por usuario, fecha, texto)
 
-- [x] Filtrar mensajes por usuario
-
-- [x] Filtrar mensajes por fecha
-
-<img width="1507" height="626" alt="mensajeriaDiagrama (1)" src="https://github.com/user-attachments/assets/5c8006b4-918c-41b3-bd4b-042977d85664" />
+<img alt="mensajeriaDiagrama" src="./mensajeriaDiagrama.drawio.png" />
 
 
 
