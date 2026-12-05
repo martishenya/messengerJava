@@ -2,6 +2,8 @@ package servicio.busqueda.condiciones;
 
 import modelos.Mensaje;
 
+import java.util.Locale;
+
 public class CondicionTexto implements Condicion {
 
     private final String text;
@@ -13,6 +15,6 @@ public class CondicionTexto implements Condicion {
 
     @Override
     public boolean apply(Mensaje mensaje) {
-        return mensaje.getTexto().contains(text);
+        return mensaje.getTexto().toLowerCase(Locale.ROOT).contains(text.toLowerCase(Locale.ROOT));
     }
 }
