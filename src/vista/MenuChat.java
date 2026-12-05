@@ -270,9 +270,6 @@ public class MenuChat {
             return;
         }
 
-
-
-
         int opc;
 
         do{
@@ -332,6 +329,108 @@ public class MenuChat {
                     resultadosBusquedaMenu(mensajesFiltrados);
                     break;
                 case 2:
+                    busquedaSimplificada();
+                    break;
+
+                case 0:
+
+                    return;
+
+                default:
+
+                    System.out.println("El valor introducido no es valido, prueba otra vez!");
+
+                    break;
+            }
+
+        }while(true);
+
+    }
+
+    private void busquedaSimplificada(){
+
+        int opc;
+
+        Usuario usuarioActual = sesion.getUsuarioActivo();
+
+        ArrayList<ItemResultadoBusqueda> mensajesFiltrados;
+
+        String rawLine = "";
+
+        System.out.println("===== BUSQUEDA SIMPLIFICADA =====");
+        System.out.println("Elige la condicion que quieres anadir(la cantidad de condiciones no esta limitada)");
+
+        do{
+            System.out.printf("Filtros actuales: %s%n", rawLine);
+
+            System.out.println("1. Por username");
+            System.out.println("2. Por texto");
+            System.out.println("3. Por fecha");
+            if(!rawLine.isEmpty()){
+                System.out.println("4. Buscar ");
+                System.out.println("5. Limpiar los filtros introducidos ");
+            }
+
+
+            System.out.println("0. Volver");
+
+            opc = sc.nextInt();
+            sc.nextLine();
+
+            switch (opc){
+
+                case 1:
+
+                    System.out.println("Introduce el username:");
+
+                    rawLine += "username:";
+                    rawLine += sc.nextLine();
+                    rawLine += " ";
+                    break;
+
+                case 2:
+
+                    System.out.println("Introduce el texto:");
+
+                    rawLine += "texto:\"";
+                    rawLine += sc.nextLine();
+                    rawLine += "\" ";
+                    break;
+
+                case 3:
+
+                    System.out.println("Introduce la fecha[AAAA-MM-DD]:");
+
+                    rawLine += "fecha:";
+                    rawLine += sc.nextLine();
+                    rawLine += " ";
+
+                    break;
+
+                case 4:
+
+                    if(rawLine.isEmpty()){
+
+                        System.out.println("Todavia no has introducido ninguna condicion :(");
+                        break;
+                    }
+
+                    mensajesFiltrados = mensajeria.buscarMensajes(rawLine, usuarioActual);
+
+                    if(mensajesFiltrados.isEmpty()){
+
+                        System.out.println("No se han encontrado resultados :(");
+
+                        break;
+                    }
+
+                    resultadosBusquedaMenu(mensajesFiltrados);
+                    break;
+
+                case 5:
+
+                    rawLine = "";
+                    System.out.println("Se han eliminado todos los filtros");
 
                     break;
 
@@ -348,8 +447,6 @@ public class MenuChat {
 
         }while(true);
 
-
-
     }
 
     private void resultadosBusquedaMenu(ArrayList<ItemResultadoBusqueda> mensajesFiltrados){
@@ -364,11 +461,13 @@ public class MenuChat {
             ordenarResultadosBusqueda(mensajesFiltrados, tipoOrdenAct);
             mostrarResultadoBusqueda(mensajesFiltrados);
 
+            System.out.println("====================================================");
+
             System.out.printf("[1-%d] Abrir el chat del mensaje encontrado%n", mensajesFiltrados.size());
             System.out.printf("-1. Ordenar por username(alfabeticamente)%c%n", (tipoOrdenAct == TipoOrden.USERNAME) ? '*' : ' ');
             System.out.printf("-2. Ordenar por texto(alfabeticamente)%c%n", (tipoOrdenAct == TipoOrden.TEXTO) ? '*' : ' ');
             System.out.printf("-3. Ordenar por fecha%c%n", (tipoOrdenAct == TipoOrden.FECHA) ? '*' : ' ');
-            System.out.println("0. Volver");
+            System.out.println(" 0. Volver");
 
             opc = sc.nextInt();
             sc.nextLine();

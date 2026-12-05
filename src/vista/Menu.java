@@ -63,7 +63,6 @@ public class Menu {
                         break;
                     case 0:
                         System.out.println("Hasta luego!!");
-                        System.out.println("vot tak v dev");
                         return;
                     default:
                         System.out.println("El valor introducido no es valido, prueba otra vez!");
@@ -102,7 +101,7 @@ public class Menu {
                 menuChat.misChats();
                 break;
             case 4:
-
+                menuChat.buscarMensajesMenu();
                 break;
             case 5:
                 ajustes();
