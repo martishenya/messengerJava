@@ -1,6 +1,9 @@
 package servicio;
 
 import modelos.*;
+import servicio.busqueda.condiciones.Condicion;
+import servicio.busqueda.Parser;
+import servicio.busqueda.ItemResultadoBusqueda;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -54,9 +57,36 @@ public class GestorMensajeria {
 //
 //        return null;
 
+    }
 
+    public ArrayList<ItemResultadoBusqueda> buscarMensajes(String rawLine, Usuario usuario){
+
+        ArrayList<Chat> chats = buscarChatsPorUsuario(usuario);
+
+        ArrayList<ItemResultadoBusqueda> mensajesChatsFiltrados = new ArrayList<>();
+
+        Condicion condicion = Parser.parser(rawLine);
+
+        for (Chat c: chats){
+
+            for (Mensaje m: c.getMensajes()){
+
+                if(condicion.apply(m)){
+
+                    ItemResultadoBusqueda resBusqueda = new ItemResultadoBusqueda(c, m);
+
+                    mensajesChatsFiltrados.add(resBusqueda);
+
+                }
+
+            }
+
+        }
+
+        return mensajesChatsFiltrados;
 
     }
+
 
     public int modificarContrasena(Usuario usuario, String contrasenaNueva, String contrasenaActual){
 

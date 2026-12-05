@@ -83,7 +83,8 @@ public class Menu {
         System.out.println("1. Crear chat privado");
         System.out.println("2. Crear grupo");
         System.out.println("3. Mis chats");
-        System.out.println("4. Ajustes");
+        System.out.println("4. Buscar mensaje/-s en mis chats");
+        System.out.println("5. Ajustes");
         System.out.println("0. Cerrar sesion");
 
         opc = sc.nextInt();
@@ -101,6 +102,9 @@ public class Menu {
                 menuChat.misChats();
                 break;
             case 4:
+
+                break;
+            case 5:
                 ajustes();
                 break;
             case 0:

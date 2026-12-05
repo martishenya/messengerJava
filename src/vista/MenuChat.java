@@ -3,7 +3,11 @@ package vista;
 import modelos.*;
 import servicio.GestorMensajeria;
 import servicio.Sesion;
+import servicio.busqueda.ItemResultadoBusqueda;
+import servicio.busqueda.TipoBusqueda;
+import servicio.busqueda.TipoOrden;
 
+import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Scanner;
 
@@ -183,7 +187,7 @@ public class MenuChat {
 
             System.out.println("Elige la accion:");
             System.out.println("1. Enviar mensaje");
-            System.out.println("2. Volver al menu principal");
+            System.out.println("2. Volver");
 //        luego aqui anadimos editar/borrar/etc..
 
             opc = sc.nextInt();
@@ -249,6 +253,205 @@ public class MenuChat {
 
     }
 
+    public void buscarMensajesMenu(){
+
+        Usuario usuarioActual = sesion.getUsuarioActivo();
+
+        ArrayList<Chat> chatsUsuario = mensajeria.buscarChatsPorUsuario(usuarioActual);
+
+        ArrayList<ItemResultadoBusqueda> mensajesFiltrados;
+
+        String rawLine;
+
+        if(chatsUsuario.isEmpty()){
+
+            System.out.println("Todavia no tienes ningun chat ");
+//            pararProg();
+            return;
+        }
+
+
+
+
+        int opc;
+
+        do{
+
+            System.out.println("Elige la opcion:");
+            System.out.println("1. La busqueda avanzada");
+            System.out.println("2. La busqueda simplificada");
+            System.out.println("0. Volver ");
+
+            opc = sc.nextInt();
+            sc.nextLine();
+
+            switch(opc){
+
+                case 1:
+                    System.out.println("""
+
+                        ===== BÚSQUEDA AVANZADA =====
+                
+                        Introduce uno o varios filtros de búsqueda:
+                
+                          username:usuario       Buscar mensajes de un usuario.
+                          texto:palabra          Buscar mensajes que contengan un texto.
+                          fecha:AAAA-MM-DD       Buscar mensajes de una fecha concreta.
+                
+                        Instrucciones:
+                          - Separa los filtros mediante espacios.
+                          - Si el texto contiene espacios, escríbelo entre comillas dobles.
+                          - Puedes combinar varios filtros en una misma búsqueda.
+                          - Los mensajes deben cumplir todos los filtros indicados.
+                
+                        Ejemplos:
+                          username:carla
+                          texto:"Hola mundo"
+                          fecha:2026-12-05
+                          username:carla texto:"Hola mundo"
+                          username:carla texto:examen fecha:2026-12-05
+                
+                        =============================
+                        """);
+
+                    System.out.println("Introduce la búsqueda: ");
+
+
+                    rawLine = sc.nextLine();
+
+                    mensajesFiltrados = mensajeria.buscarMensajes(rawLine, usuarioActual);
+
+                    if(mensajesFiltrados.isEmpty()){
+
+                        System.out.println("No se han encontrado resultados :(");
+
+                        break;
+
+                    }
+
+                    resultadosBusquedaMenu(mensajesFiltrados);
+                    break;
+                case 2:
+
+                    break;
+
+                case 0:
+
+                    return;
+
+                default:
+
+                    System.out.println("El valor introducido no es valido, prueba otra vez!");
+
+                    break;
+            }
+
+        }while(true);
+
+
+
+    }
+
+    private void resultadosBusquedaMenu(ArrayList<ItemResultadoBusqueda> mensajesFiltrados){
+
+        int opc;
+
+        TipoOrden tipoOrdenAct = TipoOrden.USERNAME;
+
+        do{
+            System.out.printf("===== RESULTADOS DE BÚSQUEDA (%d resultado/-s ) =====%n", mensajesFiltrados.size());
+
+            ordenarResultadosBusqueda(mensajesFiltrados, tipoOrdenAct);
+            mostrarResultadoBusqueda(mensajesFiltrados);
+
+            System.out.printf("[1-%d] Abrir el chat del mensaje encontrado%n", mensajesFiltrados.size());
+            System.out.printf("-1. Ordenar por username(alfabeticamente)%c%n", (tipoOrdenAct == TipoOrden.USERNAME) ? '*' : ' ');
+            System.out.printf("-2. Ordenar por texto(alfabeticamente)%c%n", (tipoOrdenAct == TipoOrden.TEXTO) ? '*' : ' ');
+            System.out.printf("-3. Ordenar por fecha%c%n", (tipoOrdenAct == TipoOrden.FECHA) ? '*' : ' ');
+            System.out.println("0. Volver");
+
+            opc = sc.nextInt();
+            sc.nextLine();
+
+            switch(opc){
+
+                case -1:
+                    tipoOrdenAct = TipoOrden.USERNAME;
+                    break;
+                case -2:
+                    tipoOrdenAct = TipoOrden.TEXTO;
+                    break;
+                case -3:
+                    tipoOrdenAct = TipoOrden.FECHA;
+                    break;
+                case 0:
+
+                    return;
+
+                default:
+                    if(opc <= mensajesFiltrados.size() && opc > -3){
+
+                        abrirChat(mensajesFiltrados.get(opc - 1).getChatDeBusqueda());
+
+                    }else{
+
+                        System.out.println("El valor introducido no es valido, prueba otra vez!");
+
+                        break;
+
+                    }
+
+            }
+
+
+
+        }while(true);
+
+
+    }
+
+//    aqui tenemos void porque ordenamos la lista original y todos los cambios se quedan
+    private void ordenarResultadosBusqueda(ArrayList<ItemResultadoBusqueda> mensajesAOrdenar, TipoOrden tipoOrden){
+
+        mensajesAOrdenar.sort(tipoOrden.getComparator());
+
+    }
+
+
+    private void mostrarResultadoBusqueda(ArrayList<ItemResultadoBusqueda> resultadosBusqueda){
+
+        Usuario usuarioActual = sesion.getUsuarioActivo();
+
+        int i = 0;
+
+        for(ItemResultadoBusqueda item : resultadosBusqueda){
+
+            i++;
+
+            Chat chatAct = item.getChatDeBusqueda();
+            Mensaje mensajeAct = item.getMensajeDeBusqueda();
+            LocalDateTime fechaHoraAct = mensajeAct.getFechaHora();
+
+            if(chatAct instanceof ChatPrivado){
+
+                Usuario otroParticipante = ((ChatPrivado) chatAct).getSegundoParticipante(usuarioActual);
+
+                System.out.printf("%d. Chat con %s (%s %s)%n", i, otroParticipante.getUsername(), otroParticipante.getNombre(), otroParticipante.getApellido());
+
+            }else if(chatAct instanceof ChatGrupo){
+
+                String nombreGrupo = ((ChatGrupo) chatAct).getNombre();
+
+                System.out.printf("%d. Grupo %s%n", i, nombreGrupo);
+
+            }
+
+            System.out.printf("De: %s || %d/%d/%d %02d:%02d%n", mensajeAct.getRemitente().getUsername(),fechaHoraAct.getDayOfMonth(),fechaHoraAct.getMonthValue(),fechaHoraAct.getYear(), fechaHoraAct.getHour(), fechaHoraAct.getMinute()  );
+            System.out.printf("\"%s\"%n%n", mensajeAct.getTexto());
+
+        }
+
+    }
 
     private void mostrarListaChats(ArrayList<Chat> chatsUsuario){
 
