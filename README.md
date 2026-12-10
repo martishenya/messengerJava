@@ -67,7 +67,7 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
 - [ ] Responder a mensajes
 
-- [ ] Buscar mensajes filtrados(por usuario, fecha, texto)
+- [x] Buscar mensajes filtrados(por usuario, fecha, texto)
 
 <img alt="mensajeriaDiagrama" src="./mensajeriaDiagrama.drawio.png" />
 

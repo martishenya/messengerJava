@@ -47,16 +47,6 @@ public class GestorMensajeria {
 
             return usuarios.get(username.toLowerCase(Locale.ROOT));
 
-//        for(Usuario u : usuarios){
-//
-//            if(u.getUsername().equalsIgnoreCase(username)){
-//                return u;
-//            }
-//
-//        }
-//
-//        return null;
-
     }
 
     public ArrayList<ItemResultadoBusqueda> buscarMensajes(String rawLine, Usuario usuario){
