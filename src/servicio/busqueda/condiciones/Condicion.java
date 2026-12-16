@@ -6,5 +6,4 @@ public interface Condicion {
 
     public boolean apply(Mensaje mensaje);
 
-
 }
