@@ -61,11 +61,11 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
 - [x] Enviar mensajes
 
-- [ ] Editar mensaje
+- [x] Editar mensaje
 
-- [ ] Eliminar mensaje
+- [x] Eliminar mensaje
 
-- [ ] Responder a mensaje
+- [x] Responder a mensaje
 
 - [x] Buscar mensajes filtrados(por usuario, fecha, texto)
 
