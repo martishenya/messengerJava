@@ -195,11 +195,22 @@ public class MenuChat {
 
         while(true){
 //            limpiarConsola();
+
+
             mostrarListaMensajes(chat);
 
             System.out.println("Elige la accion:");
             System.out.println("1. Enviar mensaje");
-            System.out.println("2. Volver");
+            if(chat instanceof ChatGrupo){
+                System.out.println("2. Ajustes del grupo");
+            }else{
+
+//                otras opciones
+
+            }
+
+
+            System.out.println("0. Volver");
 //        luego aqui anadimos editar/borrar/etc..
 
             opc = sc.nextInt();
@@ -211,6 +222,15 @@ public class MenuChat {
 //                    limpiarConsola();
                     mostrarListaMensajes(chat);
                     enviarMensaje(chat);
+                    break;
+
+                case 2:
+                    if(chat instanceof ChatGrupo){
+                        ajustesGrupo((ChatGrupo) chat);
+                    }else{
+//                        poner aqui otra opcion
+                    }
+
                     break;
                 case 0:
 
@@ -226,6 +246,79 @@ public class MenuChat {
 
             }
         }
+    }
+
+    private void ajustesGrupo(ChatGrupo chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        int opc;
+
+        do{
+
+            System.out.printf("===== AJUSTES DEL GRUPO: %s =====%n", chat.getNombre());
+
+            System.out.println("1. Añadir usuarios");
+
+            if(chat.isAdmin(usuarioActivo)){
+                System.out.println("2. Eliminar usuarios");
+            }
+
+            System.out.println("3. Modificar el nombre del grupo");
+
+            if(chat.getUsuarioCreador().equals(usuarioActivo)){
+                System.out.println("4. Nombrar administrador");
+            }
+
+            System.out.println("0. Volver");
+
+            opc = sc.nextInt();
+            sc.nextLine();
+
+            switch(opc){
+
+                case 1:
+
+                    anadirUsuariosGrupo(chat);
+                    break;
+
+                case 2:
+
+                    if(chat.isAdmin(usuarioActivo)){
+                        eliminarUsuariosGrupo(chat);
+                    }else{
+                        System.out.println("No tienes permisos");
+                    }
+
+                    break;
+
+                case 3:
+
+                    modificarNombreGrupo(chat);
+
+                    break;
+
+                case 4:
+
+                    if(chat.getUsuarioCreador().equals(usuarioActivo)){
+                        nombrarAdministrador(chat);
+                    }else{
+                        System.out.println("No tienes permisos");
+                    }
+
+                    break;
+
+                case 0:
+
+                    return;
+
+                default:
+
+                    System.out.println("El valor introducido no es valido, prueba otra vez!");
+                    break;
+            }
+
+        }while(true);
     }
 
     private void enviarMensaje(Chat chat){

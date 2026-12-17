@@ -1,18 +1,22 @@
 package modelos;
 
 import java.util.ArrayList;
+import java.util.HashSet;
+import java.util.LinkedHashSet;
 
 public class ChatGrupo extends Chat{
 
     private String nombre;
     private Usuario usuarioCreador;
-//    private ArrayList<Usuario> admins;
+    private HashSet<Usuario> admins;
 
 
     public ChatGrupo(int id, String nombre, Usuario usuarioCreador, ArrayList<Usuario> usuarios) {
         super(id);
         this.nombre = nombre;
         this.usuarioCreador = usuarioCreador;
+        admins = new HashSet<>();
+        admins.add(usuarioCreador);
         anadirParticipante(usuarioCreador);
 
         anadirParticipantes(usuarios);
@@ -40,5 +44,14 @@ public class ChatGrupo extends Chat{
 
     public Usuario getUsuarioCreador() {
         return usuarioCreador;
+    }
+
+    public boolean isAdmin(Usuario usuario){
+
+        if(admins.contains(usuario)){
+            return true;
+        }else{
+            return false;
+        }
     }
 }
