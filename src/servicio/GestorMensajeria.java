@@ -19,74 +19,46 @@ public class GestorMensajeria {
         chats = new ArrayList<>();
     }
 
+    //        para ahora casi todos estos codigos de error no sirven en practica pero lo dejamos por seguridad de la lógica
+    //        teniendo en cuenta que tenemos las comprobaciones en la parte de menu
+    //        asi separamos la logica de ui y logica interna del prorgama
+    //        tambien esto sera util si vamos a seguir desarrollando el proyecto ya fuera del curso(lo que queremos hacer)
 
-    public int crearUsuario( String nombre, String apellido, String username, String contrasena){
+
+
+    //    ------------------------------------ USUARIOS -----------------------------------------
+
+
+
+    public int crearUsuario( String nombre, String apellido, String username, String contrasena) {
 
         int id = 0;
 
-        if(buscarUsuario(username) == null){
+        if (buscarUsuario(username) == null) {
 
             Usuario usuario = new Usuario(id, nombre, apellido, username, contrasena);
             usuarios.put(username.toLowerCase(Locale.ROOT), usuario); //local root usamos para no tener problemas con dif idiomas
 
             return 0;
 
-        }else{
+        } else {
 
             return -1;
 //            ERROR: ya existe el username introducido
 
         }
-
-//        para ahora casi todos estos codigos de error no sirven en practica pero lo dejamos por seguridad de la lógica
-//        teniendo en cuenta que tenemos las comprobaciones en la parte de menu
-//        asi separamos la logica de ui y logica interna del prorgama
     }
 
     public Usuario buscarUsuario(String username){
 
-            return usuarios.get(username.toLowerCase(Locale.ROOT));
-
-//        for(Usuario u : usuarios){
-//
-//            if(u.getUsername().equalsIgnoreCase(username)){
-//                return u;
-//            }
-//
-//        }
-//
-//        return null;
+        return usuarios.get(username.toLowerCase(Locale.ROOT));
 
     }
 
-    public ArrayList<ItemResultadoBusqueda> buscarMensajes(String rawLine, Usuario usuario){
-
-        ArrayList<Chat> chats = buscarChatsPorUsuario(usuario);
-
-        ArrayList<ItemResultadoBusqueda> mensajesChatsFiltrados = new ArrayList<>();
-
-        Condicion condicion = Parser.parser(rawLine);
-
-        for (Chat c: chats){
-
-            for (Mensaje m: c.getMensajes()){
-
-                if(condicion.apply(m)){
-
-                    ItemResultadoBusqueda resBusqueda = new ItemResultadoBusqueda(c, m);
-
-                    mensajesChatsFiltrados.add(resBusqueda);
-
-                }
-
-            }
-
-        }
-
-        return mensajesChatsFiltrados;
+    public ArrayList<Usuario> getUsuarios(){
+        return new ArrayList<>(usuarios.values());
 
     }
-
 
     public int modificarContrasena(Usuario usuario, String contrasenaNueva, String contrasenaActual){
 
@@ -107,13 +79,11 @@ public class GestorMensajeria {
 
         usuario.setContrasena(contrasenaNueva);
 
-       return 0;
+        return 0;
 
-        }
-
+    }
 
     public int eliminarUsuario(Usuario usuario){
-
 
 //        Guard Clause
         if (usuario == null){
@@ -129,33 +99,50 @@ public class GestorMensajeria {
             return -2;
             //            ERROR: no existe el usuario con el username introducido que hay que eliminar
         }
-
-            return 0;
-
-
-
-
-    }
-
-    public int eliminarChat(Chat chat){
-
-
-        chats.remove(chat);
         return 0;
 
     }
 
 
+    //    ------------------------------------ BLOQEAR USUARIOS -----------------------------------------
+
+    public int bloquearUsuario(Usuario usuarioActivo, Usuario usuarioABloquear){
+
+        if(usuarioActivo.equals(usuarioABloquear)){
+
+            // ERROR: no  puede bloquear a uno mismo
+            return -13;
+        }
+
+
+        return usuarioActivo.bloquearUsuario(usuarioABloquear);
+    }
+
+    public int desbloquearUsuario(Usuario usuarioActivo, Usuario usuarioADesbloquear){
+
+        return usuarioActivo.desbloquearUsuario(usuarioADesbloquear);
+
+    }
+
+    public boolean existBloqueo(Usuario usuario1, Usuario usuario2){
+
+        //aqui comprobamos en dos direcciones
+        return usuario1.isBloqueado(usuario2) ||
+                usuario2.isBloqueado(usuario1);
+    }
+
+    //    ------------------------------------ CHATS -----------------------------------------
+
     public int crearChatPrivado(Usuario usuario1, Usuario usuario2){
 
         if(usuario1.equals(usuario2)){
 
-          return -3;
+            return -3;
 //            ERROR: no se puede crear chatPrivado con usuarios iguales
 
         }else if(existeChatPrivado(usuario1, usuario2)){
 
-          return -4;
+            return -4;
 //            ERROR: el chatPrivado entre usuarios ya existe
 
         }
@@ -175,6 +162,73 @@ public class GestorMensajeria {
 
         return chatGrupo;
     }
+
+    public int eliminarChat(Chat chat){
+
+
+        chats.remove(chat);
+        return 0;
+
+    }
+
+    // usamos sobrecarga para no tener que modificar el código existente
+    public ArrayList<Chat> buscarChatsPorUsuario(Usuario usuario){
+
+        return buscarChatsPorUsuario(usuario, false);
+    }
+
+
+    public ArrayList<Chat> buscarChatsPorUsuario(Usuario usuario, boolean adminGrupo){
+
+        ArrayList<Chat> chatsUsuario = new ArrayList<>();
+
+        for(Chat c : chats){
+
+            if(c.contieneUsuario(usuario)){
+
+                if(adminGrupo && c instanceof ChatGrupo){
+
+                    if(!((ChatGrupo) c).getUsuarioCreador().equals(usuario)){
+
+                        continue;
+
+                    }
+
+                }
+
+                chatsUsuario.add(c);
+
+            }
+        }
+
+        return chatsUsuario;
+
+    }
+
+    public ChatPrivado buscarChatPrivado(Usuario usuario1, Usuario usuario2){
+
+        ArrayList<Chat> chatsUsuario = buscarChatsPorUsuario(usuario1);
+
+        for(Chat c : chatsUsuario){
+
+            if(c instanceof ChatPrivado && c.contieneUsuario(usuario2) ){
+
+                return ((ChatPrivado) c);
+
+            }
+
+        }
+
+        return null;
+    }
+
+    private boolean existeChatPrivado(Usuario usuario1, Usuario usuario2){
+
+        return buscarChatPrivado(usuario1, usuario2) != null;
+
+    }
+
+    //    ------------------------------------ GRUPOS -----------------------------------------
 
     public int modificarNombreGrupo(ChatGrupo chat, Usuario usuarioActivo, String nombre){
 
@@ -237,72 +291,7 @@ public class GestorMensajeria {
         return chat.anadirAdmin(nuevoAdmin);
     }
 
-
-    public ArrayList<Usuario> getUsuarios(){
-        return new ArrayList<>(usuarios.values());
-
-    }
-
-
-    // usamos sobrecarga para no tener que modificar el código existente
-    public ArrayList<Chat> buscarChatsPorUsuario(Usuario usuario){
-
-        return buscarChatsPorUsuario(usuario, false);
-    }
-
-
-    public ArrayList<Chat> buscarChatsPorUsuario(Usuario usuario, boolean adminGrupo){
-
-        ArrayList<Chat> chatsUsuario = new ArrayList<>();
-
-        for(Chat c : chats){
-
-            if(c.contieneUsuario(usuario)){
-
-                if(adminGrupo && c instanceof ChatGrupo){
-
-                    if(!((ChatGrupo) c).getUsuarioCreador().equals(usuario)){
-
-                        continue;
-
-                    }
-
-                }
-
-                    chatsUsuario.add(c);
-
-            }
-        }
-
-        return chatsUsuario;
-
-    }
-
-    public ChatPrivado buscarChatPrivado(Usuario usuario1, Usuario usuario2){
-
-        ArrayList<Chat> chatsUsuario = buscarChatsPorUsuario(usuario1);
-
-        for(Chat c : chatsUsuario){
-
-            if(c instanceof ChatPrivado && c.contieneUsuario(usuario2) ){
-
-                return ((ChatPrivado) c);
-
-            }
-
-        }
-
-        return null;
-    }
-
-
-    private boolean existeChatPrivado(Usuario usuario1, Usuario usuario2){
-
-        return buscarChatPrivado(usuario1, usuario2) != null;
-
-    }
-
-
+    //    ------------------------------------ MENSAJES -----------------------------------------
 
     public int enviarMensaje(Chat chat, Usuario remitente, String texto){
 
@@ -367,29 +356,31 @@ public class GestorMensajeria {
         return chat.eliminarMensaje(mensaje);
     }
 
-    public int bloquearUsuario(Usuario usuarioActivo, Usuario usuarioABloquear){
+    //para busqueda global
+    public ArrayList<ItemResultadoBusqueda> buscarMensajes(String rawLine, Usuario usuario){
 
-        if(usuarioActivo.equals(usuarioABloquear)){
+        ArrayList<Chat> chats = buscarChatsPorUsuario(usuario);
 
-            // ERROR: no  puede bloquear a uno mismo
-            return -13;
+        ArrayList<ItemResultadoBusqueda> mensajesChatsFiltrados = new ArrayList<>();
+
+        Condicion condicion = Parser.parser(rawLine);
+
+        for (Chat c: chats){
+
+            for (Mensaje m: c.getMensajes()){
+
+                if(condicion.apply(m)){
+
+                    ItemResultadoBusqueda resBusqueda = new ItemResultadoBusqueda(c, m);
+
+                    mensajesChatsFiltrados.add(resBusqueda);
+
+                }
+
+            }
+
         }
 
-
-        return usuarioActivo.bloquearUsuario(usuarioABloquear);
+        return mensajesChatsFiltrados;
     }
-
-    public int desbloquearUsuario(Usuario usuarioActivo, Usuario usuarioADesbloquear){
-
-        return usuarioActivo.desbloquearUsuario(usuarioADesbloquear);
-
-    }
-
-    public boolean existBloqueo(Usuario usuario1, Usuario usuario2){
-
-        //aqui comprobamos en dos direcciones
-        return usuario1.isBloqueado(usuario2) ||
-                usuario2.isBloqueado(usuario1);
-    }
-
 }
