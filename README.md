@@ -37,7 +37,7 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
   - [x] Mostrar los usuarios registrados
 
-  - [ ] Bloquear y desbloquear usuarios
+  - [x] Bloquear y desbloquear usuarios
 
 ### Chats y grupos
 

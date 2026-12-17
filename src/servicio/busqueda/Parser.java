@@ -5,6 +5,15 @@ import servicio.busqueda.condiciones.CondicionAnd;
 
 import java.util.ArrayList;
 
+//El procesamiento aquí es bastante delicado, pero nos parece que gestionar todas las excepciones
+//en este apartado es excesivo, ya que, si tenemos en cuenta todas las posibles excepciones de
+//este tipo y las entradas incorrectas, nuestro código, que ya es bastante extenso, aumentaría considerablemente.
+
+//Lo más importante es que, si el usuario sigue las instrucciones de entrada de datos,
+//el programa funciona correctamente y demuestra el funcionamiento de todos
+//los conceptos requeridos que hemos implementado
+
+
 public class Parser {
 
     public static Condicion parser(String rawLine){
