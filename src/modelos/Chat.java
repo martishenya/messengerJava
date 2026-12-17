@@ -5,7 +5,7 @@ import java.util.HashSet;
 
 public abstract class Chat {
     private int id;
-    private HashSet<Usuario> participantes;
+    protected HashSet<Usuario> participantes;
     private ArrayList<Mensaje> mensajes;
 
     public Chat(int id) {

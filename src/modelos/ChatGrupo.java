@@ -48,10 +48,30 @@ public class ChatGrupo extends Chat{
 
     public boolean isAdmin(Usuario usuario){
 
-        if(admins.contains(usuario)){
-            return true;
-        }else{
-            return false;
-        }
+        return admins.contains(usuario);
+
+    }
+
+    public ArrayList<Usuario> getAdmins(){
+        return new ArrayList<>(admins);
+    }
+
+    public int anadirAdmin(Usuario usuario){
+
+        admins.add(usuario);
+
+        return 0;
+    }
+
+    public int eliminarUsuario(Usuario usuario){
+
+        participantes.remove(usuario);
+        admins.remove(usuario);
+
+        return 0;
+    }
+
+    public void setNombre(String nombre) {
+        this.nombre = nombre;
     }
 }

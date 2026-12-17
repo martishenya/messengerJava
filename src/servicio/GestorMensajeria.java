@@ -176,6 +176,67 @@ public class GestorMensajeria {
         return chatGrupo;
     }
 
+    public int modificarNombreGrupo(ChatGrupo chat, Usuario usuarioActivo, String nombre){
+
+        if(!chat.contieneUsuario(usuarioActivo)){
+            return -11;
+        }
+
+        if(nombre.isBlank()){
+//            ERROR: el grupo no puede tener el nombre vacio
+            return -6;
+        }
+
+        chat.setNombre(nombre);
+        return 0;
+    }
+
+    public int anadirUsuariosGrupo(ChatGrupo chat, Usuario usuarioActivo, ArrayList<Usuario> usuarios){
+
+        if(!chat.contieneUsuario(usuarioActivo)){
+            return -11;
+        }
+
+        return chat.anadirParticipantes(usuarios);
+    }
+
+    public int eliminarUsuarioGrupo(ChatGrupo chat, Usuario usuarioActivo, Usuario usuarioAEliminar){
+
+        if(!chat.isAdmin(usuarioActivo)){
+            //ERROR: solo admins del grupo tienen permisos de eliminar participants
+            return -8;
+        }
+
+
+        if(chat.getUsuarioCreador().equals(usuarioAEliminar)){
+            //ERROR: no se puede eliminar el creador del grupo
+            return -9;
+        }
+
+        if(chat.isAdmin(usuarioAEliminar) && !chat.getUsuarioCreador().equals(usuarioActivo)){
+            // ERROR: solo el creador puede eliminar administradores
+            return -10;
+        }
+
+        return chat.eliminarUsuario(usuarioAEliminar);
+    }
+
+    public int setAdministradores(ChatGrupo chat, Usuario usuarioActivo, Usuario nuevoAdmin){
+
+        if(!chat.getUsuarioCreador().equals(usuarioActivo)){
+            //ERROR: solo creador del grupo tiene permisos de set admins
+            return -7;
+        }
+
+        if(!chat.contieneUsuario(nuevoAdmin)){
+
+            //            ERROR: el usuario para poner a admin no esta en el grupo
+            return -12;
+        }
+
+        return chat.anadirAdmin(nuevoAdmin);
+    }
+
 
     public ArrayList<Usuario> getUsuarios(){
         return new ArrayList<>(usuarios.values());
@@ -241,15 +302,54 @@ public class GestorMensajeria {
 
     }
 
-    public void enviarMensaje(Chat chat, Usuario remitente, String texto){
+    public int enviarMensaje(Chat chat, Usuario remitente, String texto){
+
+        if(!chat.contieneUsuario(remitente)){
+            return -11;
+        }
+
+        if(chat instanceof ChatPrivado){
+
+            Usuario destinatario = ((ChatPrivado) chat).getSegundoParticipante(remitente);
+
+            if(existBloqueo(remitente, destinatario)){
+                // ERROR: existe un bloqueo entre los usuarios
+                return -14;
+            }
+        }
+
 
         Mensaje mensaje = new Mensaje(0, texto, remitente);
 
         chat.anadirMensaje(mensaje);
 
+        return 0;
+
     }
 
+    public int bloquearUsuario(Usuario usuarioActivo, Usuario usuarioABloquear){
+
+        if(usuarioActivo.equals(usuarioABloquear)){
+
+            // ERROR: no  puede bloquear a uno mismo
+            return -13;
+        }
 
 
+        return usuarioActivo.bloquearUsuario(usuarioABloquear);
+    }
+
+    public int desbloquearUsuario(Usuario usuarioActivo, Usuario usuarioADesbloquear){
+
+        return usuarioActivo.desbloquearUsuario(usuarioADesbloquear);
+
+    }
+
+    public boolean existBloqueo(Usuario usuario1, Usuario usuario2){
+
+        //aqui comprobamos en dos direcciones
+        return usuario1.isBloqueado(usuario2) ||
+                usuario2.isBloqueado(usuario1);
+    }
 
 }

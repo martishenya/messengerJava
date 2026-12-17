@@ -11,6 +11,8 @@ import java.time.LocalDateTime;
 import java.util.ArrayList;
 import java.util.Scanner;
 
+//AQUI IMPLEMENTAMOS TODOS LOS METODOS RELACIONADOS CON CHATS
+
 public class MenuChat {
 
     private Scanner sc;
@@ -83,7 +85,7 @@ public class MenuChat {
 
         Usuario usuarioActivo = sesion.getUsuarioActivo();
 
-        ArrayList<Usuario> usuariosAAnadir  = new ArrayList<>();
+//        ArrayList<Usuario> usuariosAAnadir  = new ArrayList<>();
         ArrayList<Usuario> usuariosDisponibles = mensajeria.getUsuarios();
 
         usuariosDisponibles.remove(usuarioActivo);
@@ -96,22 +98,47 @@ public class MenuChat {
         System.out.println("Introduce el nombre para el grupo nuevo:");
         nombre = sc.nextLine();
 
+        if(nombre.isBlank()){
+            System.out.println("El nombre del grupo no puede estar vacio");
+            return;
+        }
 
+        ArrayList<Usuario> usuariosAAnadir = selectUsuarios(usuariosDisponibles);
 
-        do{
+        if(usuariosAAnadir.isEmpty()){
+            return;
+        }
 
-            System.out.printf("Elige la persona num: %d para anadir al grupo y introduce el numero correspondiente:%n", i);
+        Chat chat = mensajeria.crearChatGrupo(nombre, usuariosAAnadir, usuarioActivo);
+        abrirChat(chat);
+    }
+
+    private ArrayList<Usuario> selectUsuarios(ArrayList<Usuario> usuariosDisponibles){
+
+        ArrayList<Usuario> usuariosAAnadir = new ArrayList<>();
+
+        int i = 1;
+        int opcUsuario;
+
+        while(!usuariosDisponibles.isEmpty()){
+
+            System.out.printf("Selecciona el usuario num: %d%n", i);
             mostrarListaUsuarios(usuariosDisponibles);
+            System.out.println("0. Volver");
 
             opcUsuario = sc.nextInt();
             sc.nextLine();
 
+            if(opcUsuario == 0){
+                break;
+            }
+
             if(opcUsuario < 1 || opcUsuario > usuariosDisponibles.size()){
 
-                System.out.println("El valor introducido no es valido, elige otra vez! ");
+                System.out.println("El valor introducido no es valido, elige otra vez!");
 
+            }else{
 
-            }else {
                 Usuario usuario = usuariosDisponibles.remove(opcUsuario - 1);
                 usuariosAAnadir.add(usuario);
 
@@ -119,31 +146,23 @@ public class MenuChat {
 
                 if(usuariosDisponibles.isEmpty()){
 
-                    System.out.println("No tienes usuarios mas para anadir, por eso se crea el grupo ya");
+                    System.out.println("No hay mas usuarios disponibles");
                     break;
                 }
 
-                System.out.println("Seguir anadiendo?[y/n] ");
+                System.out.println("Seguir seleccionando?[y/n]");
 
                 char opc = sc.next().charAt(0);
                 sc.nextLine();
 
-//              cualquier char exepto 'y' va al siguiente paso: crearGrupo ya
                 if(opc != 'y'){
-
                     break;
                 }
-
             }
+        }
 
-
-
-        }while(true);
-
-        Chat chat = mensajeria.crearChatGrupo(nombre, usuariosAAnadir, usuarioActivo);
-        abrirChat(chat);
+        return usuariosAAnadir;
     }
-
 
 
 
@@ -201,14 +220,32 @@ public class MenuChat {
 
             System.out.println("Elige la accion:");
             System.out.println("1. Enviar mensaje");
+
             if(chat instanceof ChatGrupo){
+
                 System.out.println("2. Ajustes del grupo");
+
             }else{
 
-//                otras opciones
+                Usuario usuarioActivo = sesion.getUsuarioActivo();
 
+
+                Usuario otroUsuario = ((ChatPrivado) chat).getSegundoParticipante(usuarioActivo);
+
+                if(usuarioActivo.isBloqueado(otroUsuario)){
+
+                    System.out.println("2. Desbloquear usuario");
+
+                }else{
+
+
+                    System.out.println("2. Bloquear usuario");
+                }
             }
 
+            System.out.println("3. Editar mensaje/-s");
+            System.out.println("4. Eliminar mensaje/-s");
+            System.out.println("5. Responder a mensaje");
 
             System.out.println("0. Volver");
 //        luego aqui anadimos editar/borrar/etc..
@@ -226,12 +263,16 @@ public class MenuChat {
 
                 case 2:
                     if(chat instanceof ChatGrupo){
+
                         ajustesGrupo((ChatGrupo) chat);
+
                     }else{
-//                        poner aqui otra opcion
+
+                        gestBloqueo((ChatPrivado) chat);
                     }
 
                     break;
+
                 case 0:
 
                     return;
@@ -247,6 +288,34 @@ public class MenuChat {
             }
         }
     }
+
+    private void gestBloqueo(ChatPrivado chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        Usuario otroUsuario = chat.getSegundoParticipante(usuarioActivo);
+
+        if(usuarioActivo.isBloqueado(otroUsuario)){
+
+            int check = mensajeria.desbloquearUsuario(usuarioActivo, otroUsuario);
+
+            if(check == 0){
+                System.out.println("Usuario desbloqueado!");
+            }
+
+
+        }else{
+
+            int check = mensajeria.bloquearUsuario(usuarioActivo, otroUsuario);
+
+
+            if(check == 0){
+                System.out.println("Usuario bloqueado!");
+            }
+        }
+    }
+
+    //METODOS DE AJUSTES DE GRUPOS
 
     private void ajustesGrupo(ChatGrupo chat){
 
@@ -301,7 +370,7 @@ public class MenuChat {
                 case 4:
 
                     if(chat.getUsuarioCreador().equals(usuarioActivo)){
-                        nombrarAdministrador(chat);
+                        setAdministradores(chat);
                     }else{
                         System.out.println("No tienes permisos");
                     }
@@ -321,6 +390,105 @@ public class MenuChat {
         }while(true);
     }
 
+    private void modificarNombreGrupo(ChatGrupo chat){
+
+        System.out.printf("Nombre actual: %s%n", chat.getNombre());
+        System.out.println("Introduce nuevo nombre para el grupo:");
+
+        String nombre = sc.nextLine();
+
+        int check = mensajeria.modificarNombreGrupo(chat, sesion.getUsuarioActivo(), nombre);
+
+        if(check != 0){
+            System.out.println("Error con la modificacion");
+        }
+    }
+
+    private void anadirUsuariosGrupo(ChatGrupo chat){
+
+        ArrayList<Usuario> usuariosDisponibles = mensajeria.getUsuarios();
+
+        usuariosDisponibles.removeAll(chat.getParticipantes());
+
+        if(usuariosDisponibles.isEmpty()){
+            System.out.println("No hay usuarios disponibles para añadir");
+            return;
+        }
+
+        ArrayList<Usuario> usuariosAAnadir = selectUsuarios(usuariosDisponibles);
+
+        if(usuariosAAnadir.isEmpty()){
+            return;
+        }
+
+        int check = mensajeria.anadirUsuariosGrupo(chat, sesion.getUsuarioActivo(), usuariosAAnadir);
+
+        if(check == 0){
+            System.out.println("Usuarios añadidos correctamente");
+        }else{
+            System.out.println("No se han podido añadir los usuarios");
+        }
+    }
+
+    private void setAdministradores(ChatGrupo chat){
+
+        ArrayList<Usuario> adminsPotenc = chat.getParticipantes();
+
+        adminsPotenc.removeAll(chat.getAdmins());
+
+        if(adminsPotenc.isEmpty()){
+            System.out.println("No hay usuarios disponibles para convertirlos en administradores");
+            return;
+        }
+
+        System.out.println("Elige nuevo administrador/-es:");
+
+        ArrayList<Usuario> nuevosAdmins = selectUsuarios(adminsPotenc);
+
+        for(Usuario u : nuevosAdmins){
+
+            int check = mensajeria.setAdministradores(chat, sesion.getUsuarioActivo(), u);
+
+            if(check != 0){
+                System.out.printf("Error de nombrar administrador a %s%n", u.getUsername());
+            }
+        }
+    }
+
+    private void eliminarUsuariosGrupo(ChatGrupo chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        ArrayList<Usuario> usuariosDisponibles = chat.getParticipantes();
+
+        if(chat.getUsuarioCreador().equals(usuarioActivo)){
+
+            usuariosDisponibles.remove(usuarioActivo);
+
+        }else{
+
+            usuariosDisponibles.removeAll(chat.getAdmins());
+        }
+
+        if(usuariosDisponibles.isEmpty()){
+            System.out.println("No hay usuarios disponibles para eliminar");
+            return;
+        }
+
+        System.out.println("Selecciona los usuarios que quieres eliminar:");
+
+        ArrayList<Usuario> usuariosAEliminar = selectUsuarios(usuariosDisponibles);
+
+        for(Usuario u : usuariosAEliminar){
+
+            int check = mensajeria.eliminarUsuarioGrupo(chat, usuarioActivo, u);
+
+            if(check != 0){
+                System.out.printf("Error de eliminar al usuario %s%n", u.getUsername());
+            }
+        }
+    }
+
     private void enviarMensaje(Chat chat){
 
         Usuario usuarioActivo = sesion.getUsuarioActivo();
@@ -330,7 +498,14 @@ public class MenuChat {
 
         textMensaje = sc.nextLine();
 
-        mensajeria.enviarMensaje(chat, usuarioActivo, textMensaje);
+        int check = mensajeria.enviarMensaje(chat, usuarioActivo, textMensaje);
+
+        if(check == -14){
+            System.out.println("Hay bloqeo entre usuarios");
+        }else if(check != 0){
+            System.out.println("Error del envio");
+        }
+
     }
 
     private void mostrarListaMensajes(Chat chat){

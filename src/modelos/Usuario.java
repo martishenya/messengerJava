@@ -1,5 +1,6 @@
 package modelos;
 import java.time.LocalDateTime;
+import java.util.HashSet;
 import java.util.Objects;
 
 public class Usuario {
@@ -10,6 +11,7 @@ public class Usuario {
     private final String username; //usamos final aqui porque username es nuestro key para map y por eso tendremos la opcion de cambiarla
     private String contrasena;
     private LocalDateTime fechaHoraRegistro;
+    private HashSet<Usuario> usuariosBloqueados;
 
     public Usuario(int id, String nombre, String apellido, String username, String contrasena) {
 
@@ -19,6 +21,7 @@ public class Usuario {
         this.username = username;
         this.contrasena = contrasena;
         fechaHoraRegistro = LocalDateTime.now();
+        usuariosBloqueados = new HashSet<>();
 
     }
 
@@ -48,6 +51,25 @@ public class Usuario {
         if (o == null || getClass() != o.getClass()) return false;
         Usuario usuario = (Usuario) o;
         return Objects.equals(username, usuario.username);
+    }
+
+    public int bloquearUsuario(Usuario usuario){
+
+        usuariosBloqueados.add(usuario);
+
+        return 0;
+    }
+
+    public int desbloquearUsuario(Usuario usuario){
+
+        usuariosBloqueados.remove(usuario);
+
+        return 0;
+    }
+
+    public boolean isBloqueado(Usuario usuario){
+
+        return usuariosBloqueados.contains(usuario);
     }
 
     @Override

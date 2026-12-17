@@ -47,27 +47,27 @@ Hemos elegido este proyecto en primer lugar por su flexibilidad, ya que una apli
 
 - [x] Eliminar chat o grupo
 
-- [ ] Añadir usuarios a un grupo
+- [x] Añadir usuarios a un grupo(permiso: participantes)
 
-- [ ] Eliminar usuarios de un grupo
+- [x] Eliminar usuarios de un grupo(permiso: admins)
 
-- [ ] Modificar el nombre de un grupo
+- [x] Modificar el nombre de un grupo(permiso: participantes)
 
 - [x] Mostrar la lista de chats del usuario de la sesion
 
-- [ ] Crear administradores de grupo
+- [x] Crear administradores de grupo(permiso: creador)
 
 ### Mensajes
 
 - [x] Enviar mensajes
 
-- [ ] Editar mensajes
+- [ ] Editar mensaje
 
-- [ ] Eliminar mensajes
+- [ ] Eliminar mensaje
 
-- [ ] Responder a mensajes
+- [ ] Responder a mensaje
 
-- [ ] Buscar mensajes filtrados(por usuario, fecha, texto)
+- [x] Buscar mensajes filtrados(por usuario, fecha, texto)
 
 <img alt="mensajeriaDiagrama" src="./mensajeriaDiagrama.drawio.png" />
 
