@@ -9,6 +9,7 @@ public class Mensaje {
     private Usuario remitente;
     private boolean leido;
     private boolean editado;
+    private Mensaje mensajeRespondido;
 
     public Mensaje(int id, String texto, Usuario remitente) {
         this.id = id;
@@ -17,6 +18,7 @@ public class Mensaje {
         fechaHora = LocalDateTime.now();
         leido = false;
         editado = false;
+        mensajeRespondido = null;
     }
 
     public int getId() {
@@ -74,4 +76,20 @@ public class Mensaje {
         return 0;
 
     }
+
+    public Mensaje getMensajeRespondido(){
+
+        return mensajeRespondido;
+    }
+
+    public void setMensajeRespondido(Mensaje mensajeRespondido){
+
+        this.mensajeRespondido = mensajeRespondido;
+    }
+
+    public boolean isRespuesta(){
+
+        return mensajeRespondido != null;
+    }
+
 }

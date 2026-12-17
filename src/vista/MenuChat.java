@@ -243,8 +243,8 @@ public class MenuChat {
                 }
             }
 
-            System.out.println("3. Editar mensaje/-s");
-            System.out.println("4. Eliminar mensaje/-s");
+            System.out.println("3. Editar mensaje");
+            System.out.println("4. Eliminar mensaje");
             System.out.println("5. Responder a mensaje");
 
             System.out.println("0. Volver");
@@ -273,6 +273,21 @@ public class MenuChat {
 
                     break;
 
+                case 3:
+
+                    editarMensaje(chat);
+                    break;
+
+                case 4:
+
+                    eliminarMensaje(chat);
+                    break;
+
+
+                case 5:
+
+                    responderMensaje(chat);
+                    break;
                 case 0:
 
                     return;
@@ -508,30 +523,200 @@ public class MenuChat {
 
     }
 
-    private void mostrarListaMensajes(Chat chat){
+    private ArrayList<Mensaje> buscarMensajesUsuarioAct(Chat chat){
 
         Usuario usuarioActivo = sesion.getUsuarioActivo();
-        ArrayList<Mensaje> mensajes = chat.getMensajes();
+
+        ArrayList<Mensaje> misMensajes = new ArrayList<>();
+
+        for(Mensaje m : chat.getMensajes()){
+
+            if(m.getRemitente().equals(usuarioActivo)){
+                misMensajes.add(m);
+            }
+        }
+
+        return misMensajes;
+    }
+
+
+    //sobrecarga
+    private void mostrarListaMensajes(Chat chat){
+
+        mostrarListaMensajes(chat, chat.getMensajes());
+    }
+
+    private void mostrarListaMensajes(Chat chat, ArrayList<Mensaje> mensajes){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        ArrayList<Mensaje> todosMensajes = chat.getMensajes();
+
+        int i = 1;
 
         System.out.println("----------------");
 
         for(Mensaje m : mensajes){
 
+            String remitente;
+
             if(m.getRemitente().equals(usuarioActivo)){
-
-                System.out.printf("%n%s [yo]%n", m.getTexto());
-
+                remitente = "yo";
             }else{
-
-                System.out.printf("%n%s [%s]%n",  m.getTexto(), m.getRemitente().getUsername());
-
+                remitente = m.getRemitente().getUsername();
             }
 
+            if(m.isRespuesta()){
+
+                Mensaje mensajeRespondido = m.getMensajeRespondido();
+
+                if(todosMensajes.contains(mensajeRespondido)){
+
+                    System.out.printf("    > %s [%s]%n",
+                            mensajeRespondido.getTexto(),
+                            mensajeRespondido.getRemitente().getUsername());
+
+                }else{
+
+                    System.out.println("    > Mensaje eliminado");
+                }
+            }
+
+
+
+            System.out.printf("(%d). %s [%s]", i, m.getTexto(), remitente);
+
+            if(m.isEditado()){
+                System.out.print(" (editado)");
+            }
+
+            System.out.println();
+
+            i++;
         }
 
         System.out.println("----------------");
-
     }
+
+    private Mensaje selectMensaje(Chat chat, ArrayList<Mensaje> mensajesDisponibles){
+
+        if(mensajesDisponibles.isEmpty()){
+            System.out.println("No hay mensajes disponibles");
+            return null;
+        }
+
+        int opc;
+
+        mostrarListaMensajes(chat, mensajesDisponibles);
+
+        System.out.println("Selecciona el mensaje:");
+        System.out.println("0. Volver");
+
+        do{
+
+            opc = sc.nextInt();
+            sc.nextLine();
+
+            if(opc == 0){
+                return null;
+            }
+
+            if(opc < 1 || opc > mensajesDisponibles.size()){
+
+                System.out.println("El valor introducido no es valido");
+
+            }else{
+
+                return mensajesDisponibles.get(opc - 1);
+            }
+
+        }while(true);
+    }
+
+    private void responderMensaje(Chat chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        Mensaje mensajeRespondido = selectMensaje(chat, chat.getMensajes());
+
+        if(mensajeRespondido == null){
+            return;
+        }
+
+        System.out.printf("Respondiendo a: %s [%s]%n",
+                mensajeRespondido.getTexto(),
+                mensajeRespondido.getRemitente().getUsername());
+
+        System.out.println("Escribe tu respuesta:");
+
+        String texto = sc.nextLine();
+
+        int check = mensajeria.enviarMensaje(chat, usuarioActivo, texto, mensajeRespondido);
+
+        if(check == -14){
+            System.out.println("Hay un bloqueo entre los usuarios");
+        }else if(check != 0){
+            System.out.println("No se ha podido enviar la respuesta");
+        }
+    }
+
+    private void editarMensaje(Chat chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        ArrayList<Mensaje> misMensajes = buscarMensajesUsuarioAct(chat);
+
+        Mensaje mensaje = selectMensaje(chat, misMensajes);
+
+        if(mensaje == null){
+            return;
+        }
+
+        System.out.printf("Texto actual: %s%n", mensaje.getTexto());
+
+        System.out.println("Introduce el nuevo texto:");
+
+        String nuevoTexto = sc.nextLine();
+
+        int check = mensajeria.editarMensaje(usuarioActivo, mensaje, nuevoTexto);
+
+        if(check == 0){
+            System.out.println("Mensaje editado correctamente");
+        }else{
+            System.out.println("No se ha podido editar el mensaje");
+        }
+    }
+
+    private void eliminarMensaje(Chat chat){
+
+        Usuario usuarioActivo = sesion.getUsuarioActivo();
+
+        ArrayList<Mensaje> misMensajes = buscarMensajesUsuarioAct(chat);
+
+        Mensaje mensaje = selectMensaje(chat, misMensajes);
+
+        if(mensaje == null){
+            return;
+        }
+
+        System.out.printf("Eliminar el mensaje \"%s\"? [y/n]%n", mensaje.getTexto());
+
+        char opc = sc.next().charAt(0);
+        sc.nextLine();
+
+        if(opc != 'y'){
+            return;
+        }
+
+        int check = mensajeria.eliminarMensaje(chat, usuarioActivo, mensaje);
+
+        if(check == 0){
+            System.out.println("Mensaje eliminado correctamente");
+        }else{
+            System.out.println("No se ha podido eliminar el mensaje");
+        }
+    }
+
 
     public void buscarMensajesMenu(){
 

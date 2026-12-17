@@ -302,7 +302,15 @@ public class GestorMensajeria {
 
     }
 
+
+
     public int enviarMensaje(Chat chat, Usuario remitente, String texto){
+
+        return enviarMensaje(chat, remitente, texto, null);
+    }
+
+
+    public int enviarMensaje(Chat chat, Usuario remitente, String texto, Mensaje mensajeRespondido){
 
         if(!chat.contieneUsuario(remitente)){
             return -11;
@@ -318,13 +326,45 @@ public class GestorMensajeria {
             }
         }
 
+        if(texto.isBlank()){
+            return -17;
+        }
+
+        if(mensajeRespondido != null && !chat.getMensajes().contains(mensajeRespondido)){
+            return -15;
+        }
+
 
         Mensaje mensaje = new Mensaje(0, texto, remitente);
+
+        mensaje.setMensajeRespondido(mensajeRespondido);
 
         chat.anadirMensaje(mensaje);
 
         return 0;
 
+    }
+
+    public int editarMensaje(Usuario usuarioActivo, Mensaje mensaje, String nuevoTexto){
+
+        if(!mensaje.getRemitente().equals(usuarioActivo)){
+            return -16;
+        }
+
+        if(nuevoTexto.isBlank()){
+            return -17;
+        }
+
+        return mensaje.editarTexto(nuevoTexto);
+    }
+
+    public int eliminarMensaje(Chat chat, Usuario usuarioActivo, Mensaje mensaje){
+
+        if(!mensaje.getRemitente().equals(usuarioActivo)){
+            return -16;
+        }
+
+        return chat.eliminarMensaje(mensaje);
     }
 
     public int bloquearUsuario(Usuario usuarioActivo, Usuario usuarioABloquear){
